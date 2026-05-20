@@ -1,5 +1,6 @@
-package com.pubsub;
+package com.me.pubsub;
 
+import org.jspecify.annotations.NonNull;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -13,12 +14,12 @@ public class PubSunMain implements CommandLineRunner {
         this.publisherService = publisherService;
     }
 
-    public static void main(String[] args) {
+    static void main(String[] args) {
         SpringApplication.run(PubSunMain.class, args);
     }
 
     @Override
-    public void run(String... args) {
+    public void run(String @NonNull ... args) {
         publisherService.sendEvent("Hello from Publisher!");
     }
 }

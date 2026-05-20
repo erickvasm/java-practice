@@ -1,4 +1,4 @@
-package com.pubsub;
+package com.me.pubsub;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;

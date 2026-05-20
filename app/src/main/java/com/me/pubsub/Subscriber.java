@@ -1,4 +1,4 @@
-package com.pubsub;
+package com.me.pubsub;
 
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;

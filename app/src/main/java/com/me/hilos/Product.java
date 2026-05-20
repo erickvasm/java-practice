@@ -1,7 +1,9 @@
-package com.hilos;
+package com.me.hilos;
 
 import java.util.concurrent.locks.ReentrantLock;
 import lombok.AllArgsConstructor;
+
+import static java.lang.IO.println;
 
 @AllArgsConstructor
 public class Product {
@@ -12,11 +14,11 @@ public class Product {
 
     public synchronized void reserve(int quantity) {
         if (quantityAvailable >= quantity) {
-            System.out.println("Reserve " + quantity + " of the product " + name);
+            println("Reserve " + quantity + " of the product " + name);
             quantityAvailable -= quantity;
-            System.out.println("Reserve successfully. Available quantity: " + quantityAvailable);
+            println("Reserve successfully. Available quantity: " + quantityAvailable);
         } else {
-            System.out.println("Error: There is not enough available quantity of " + name);
+            println("Error: There is not enough available quantity of " + name);
             throw new RuntimeException("Not enough quantity available");
         }
     }
@@ -27,9 +29,9 @@ public class Product {
         try {
             if (quantityAvailable >= quantity) {
                 quantityAvailable -= quantity;
-                System.out.println("Reserved " + quantity + " of " + name + ". Remaining: " + quantityAvailable);
+                println("Reserved " + quantity + " of " + name + ". Remaining: " + quantityAvailable);
             } else {
-                System.out.println("Not enough quantity available for " + name + ". Requested: " + quantity + ", Available: " + quantityAvailable);
+                println("Not enough quantity available for " + name + ". Requested: " + quantity + ", Available: " + quantityAvailable);
             }
         } finally {
             lock.unlock();

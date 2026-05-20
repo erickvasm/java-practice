@@ -1,4 +1,4 @@
-package com.pubsub;
+package com.me.pubsub;
 
 import lombok.Getter;
 import org.springframework.context.ApplicationEvent;

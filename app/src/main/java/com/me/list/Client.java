@@ -1,4 +1,4 @@
-package com.list;
+package com.me.list;
 
 import lombok.Getter;
 

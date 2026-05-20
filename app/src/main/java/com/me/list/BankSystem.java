@@ -1,4 +1,4 @@
-package com.list;
+package com.me.list;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;

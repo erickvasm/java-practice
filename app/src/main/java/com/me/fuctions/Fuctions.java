@@ -1,13 +1,15 @@
-package com.fuctions;
+package com.me.fuctions;
 
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
+import static java.lang.IO.println;
+
 public class Fuctions {
 
-    public static void main(String[] args) {
-        System.out.println("Sum: " + biFunctions(5, 2));
-        System.out.println("Cast: " + functions("5"));
+     void main() {
+        println("Sum: " + biFunctions(5, 2));
+        println("Cast: " + functions("5"));
     }
 
     static int biFunctions(int numer1, int numer2){
