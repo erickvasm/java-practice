@@ -6,7 +6,6 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.taskapi.dto.TaskRequest;
-import com.taskapi.exception.TaskNotFoundException;
 import com.taskapi.model.Task;
 import com.taskapi.repository.TaskRepository;
 
@@ -24,8 +23,7 @@ public class TaskService {
     }
 
     public Task findById(Long id) {
-        return taskRepository.findById(id)
-                .orElseThrow(() -> new TaskNotFoundException(id));
+        return taskRepository.findById(id).orElse(null);
     }
 
     public Task create(TaskRequest request) {
@@ -38,17 +36,14 @@ public class TaskService {
     }
 
     public Task update(Long id, TaskRequest request) {
-        Task existing = findById(id);
-        existing.setTitle(request.getTitle());
-        existing.setDescription(request.getDescription());
-        existing.setCompleted(request.isCompleted());
-        return taskRepository.update(id, existing)
-                .orElseThrow(() -> new TaskNotFoundException(id));
+        Task task = new Task();
+        task.setTitle(request.getTitle());
+        task.setDescription(request.getDescription());
+        task.setCompleted(request.isCompleted());
+        return taskRepository.update(id, task).orElse(null);
     }
 
-    public void deleteById(Long id) {
-        if (!taskRepository.deleteById(id)) {
-            throw new TaskNotFoundException(id);
-        }
+    public boolean deleteById(Long id) {
+        return taskRepository.deleteById(id);
     }
 }

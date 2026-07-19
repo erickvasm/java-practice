@@ -1,6 +1,6 @@
 # task-api
 
-API REST básica en Spring Boot para gestionar Tareas ("Task"). Los datos se guardan en memoria (un `Map` dentro de `TaskRepository`) — **no hay conexión a ninguna base de datos real** y todo se pierde al reiniciar la aplicación.
+API REST básica en Spring Boot para gestionar Tareas ("Task"), pensada como ejercicio simple estilo entrevista: capas Controller → Service → Repository → DTO, sin manejo de excepciones ni validación. Los datos se guardan en memoria (un `Map` dentro de `TaskRepository`) — **no hay conexión a ninguna base de datos real** y todo se pierde al reiniciar la aplicación.
 
 ## Ejecutar
 
@@ -18,19 +18,19 @@ La API queda disponible en `http://localhost:8081`.
 ./gradlew :task-api:test
 ```
 
-Incluye tests unitarios de `TaskService` (`src/test/java/com/taskapi/service/TaskServiceTest.java`) y tests de integración del controlador con `MockMvc` (`src/test/java/com/taskapi/controller/TaskControllerTest.java`) que cubren los flujos CRUD completos, incluyendo casos de error (404 y 400).
+Incluye un test unitario básico de `TaskService` con Mockito (`src/test/java/com/taskapi/service/TaskServiceTest.java`), que mockea `TaskRepository` para verificar que el servicio delega correctamente en él.
 
 ## Endpoints
 
 Base path: `/api/tasks`
 
-| Método | Ruta              | Body           | Éxito                  | Error           |
-|--------|-------------------|----------------|-------------------------|-----------------|
-| GET    | `/api/tasks`      | —              | 200, lista de tareas    | —               |
-| GET    | `/api/tasks/{id}` | —              | 200, tarea              | 404             |
-| POST   | `/api/tasks`      | `TaskRequest`  | 201, tarea + `Location` | 400 (validación)|
-| PUT    | `/api/tasks/{id}` | `TaskRequest`  | 200, tarea actualizada  | 404 / 400       |
-| DELETE | `/api/tasks/{id}` | —              | 204                     | 404             |
+| Método | Ruta              | Body           | Éxito                  | No encontrado |
+|--------|-------------------|----------------|-------------------------|---------------|
+| GET    | `/api/tasks`      | —              | 200, lista de tareas    | —             |
+| GET    | `/api/tasks/{id}` | —              | 200, tarea              | 404           |
+| POST   | `/api/tasks`      | `TaskRequest`  | 201, tarea + `Location` | —             |
+| PUT    | `/api/tasks/{id}` | `TaskRequest`  | 200, tarea actualizada  | 404           |
+| DELETE | `/api/tasks/{id}` | —              | 204                     | 404           |
 
 `TaskRequest`:
 
@@ -42,7 +42,7 @@ Base path: `/api/tasks`
 }
 ```
 
-`title` es obligatorio (máx. 120 caracteres); `description` es opcional (máx. 500 caracteres).
+Sin validación de campos: el DTO es un POJO plano.
 
 ## Documentación / pruebas con Postman
 

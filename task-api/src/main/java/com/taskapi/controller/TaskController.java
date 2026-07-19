@@ -17,8 +17,6 @@ import com.taskapi.dto.TaskRequest;
 import com.taskapi.model.Task;
 import com.taskapi.service.TaskService;
 
-import jakarta.validation.Valid;
-
 @RestController
 @RequestMapping("/api/tasks")
 public class TaskController {
@@ -35,24 +33,34 @@ public class TaskController {
     }
 
     @GetMapping("/{id}")
-    public Task findById(@PathVariable Long id) {
-        return taskService.findById(id);
+    public ResponseEntity<Task> findById(@PathVariable Long id) {
+        Task task = taskService.findById(id);
+        if (task == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(task);
     }
 
     @PostMapping
-    public ResponseEntity<Task> create(@Valid @RequestBody TaskRequest request) {
+    public ResponseEntity<Task> create(@RequestBody TaskRequest request) {
         Task created = taskService.create(request);
         return ResponseEntity.created(URI.create("/api/tasks/" + created.getId())).body(created);
     }
 
     @PutMapping("/{id}")
-    public Task update(@PathVariable Long id, @Valid @RequestBody TaskRequest request) {
-        return taskService.update(id, request);
+    public ResponseEntity<Task> update(@PathVariable Long id, @RequestBody TaskRequest request) {
+        Task updated = taskService.update(id, request);
+        if (updated == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(updated);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        taskService.deleteById(id);
+        if (!taskService.deleteById(id)) {
+            return ResponseEntity.notFound().build();
+        }
         return ResponseEntity.noContent().build();
     }
 }

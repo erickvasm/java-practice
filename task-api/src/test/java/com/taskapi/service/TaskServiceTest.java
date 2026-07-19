@@ -1,89 +1,60 @@
 package com.taskapi.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
-import org.junit.jupiter.api.BeforeEach;
+import java.util.Optional;
+
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.taskapi.dto.TaskRequest;
-import com.taskapi.exception.TaskNotFoundException;
 import com.taskapi.model.Task;
 import com.taskapi.repository.TaskRepository;
 
+@ExtendWith(MockitoExtension.class)
 class TaskServiceTest {
 
+    @Mock
+    private TaskRepository taskRepository;
+
+    @InjectMocks
     private TaskService taskService;
 
-    @BeforeEach
-    void setUp() {
-        taskService = new TaskService(new TaskRepository());
+    @Test
+    void findByIdReturnsTaskWhenRepositoryHasIt() {
+        Task task = new Task(1L, "Comprar leche", "2 litros", false, null);
+        when(taskRepository.findById(1L)).thenReturn(Optional.of(task));
+
+        Task result = taskService.findById(1L);
+
+        assertThat(result).isEqualTo(task);
     }
 
-    private TaskRequest request(String title) {
+    @Test
+    void findByIdReturnsNullWhenRepositoryDoesNotHaveIt() {
+        when(taskRepository.findById(99L)).thenReturn(Optional.empty());
+
+        Task result = taskService.findById(99L);
+
+        assertThat(result).isNull();
+    }
+
+    @Test
+    void createDelegatesToRepositorySave() {
         TaskRequest request = new TaskRequest();
-        request.setTitle(title);
-        request.setDescription("descripcion");
-        request.setCompleted(false);
-        return request;
-    }
+        request.setTitle("Comprar pan");
+        request.setDescription("integral");
+        when(taskRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
-    @Test
-    void createAssignsIncrementingIds() {
-        Task first = taskService.create(request("Primera tarea"));
-        Task second = taskService.create(request("Segunda tarea"));
+        Task result = taskService.create(request);
 
-        assertThat(first.getId()).isEqualTo(1L);
-        assertThat(second.getId()).isEqualTo(2L);
-    }
-
-    @Test
-    void findAllReturnsAllCreatedTasks() {
-        taskService.create(request("Tarea A"));
-        taskService.create(request("Tarea B"));
-
-        assertThat(taskService.findAll()).hasSize(2);
-    }
-
-    @Test
-    void findByIdThrowsWhenMissing() {
-        assertThatThrownBy(() -> taskService.findById(99L))
-                .isInstanceOf(TaskNotFoundException.class);
-    }
-
-    @Test
-    void updateReplacesFieldsAndPreservesIdAndCreatedAt() {
-        Task created = taskService.create(request("Original"));
-
-        TaskRequest updateRequest = request("Actualizada");
-        updateRequest.setCompleted(true);
-        Task updated = taskService.update(created.getId(), updateRequest);
-
-        assertThat(updated.getId()).isEqualTo(created.getId());
-        assertThat(updated.getCreatedAt()).isEqualTo(created.getCreatedAt());
-        assertThat(updated.getTitle()).isEqualTo("Actualizada");
-        assertThat(updated.isCompleted()).isTrue();
-    }
-
-    @Test
-    void updateThrowsWhenMissing() {
-        assertThatThrownBy(() -> taskService.update(99L, request("Actualizada")))
-                .isInstanceOf(TaskNotFoundException.class);
-    }
-
-    @Test
-    void deleteRemovesTask() {
-        Task created = taskService.create(request("Para borrar"));
-
-        taskService.deleteById(created.getId());
-
-        assertThatThrownBy(() -> taskService.findById(created.getId()))
-                .isInstanceOf(TaskNotFoundException.class);
-    }
-
-    @Test
-    void deleteThrowsWhenMissing() {
-        assertThatThrownBy(() -> taskService.deleteById(99L))
-                .isInstanceOf(TaskNotFoundException.class);
+        assertThat(result.getTitle()).isEqualTo("Comprar pan");
+        verify(taskRepository).save(any());
     }
 }
