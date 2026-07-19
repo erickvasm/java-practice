@@ -7,7 +7,8 @@ Proyecto de prácticas en Java que abarcan diferentes conceptos fundamentales. �
 1. Codely
 2. Udemy
 3. me - temarios por mi cuenta
-4. sql - 
+4. sql -
+5. [task-api](task-api/README.md) - API REST básica en Spring Boot (en memoria, sin BD real), testeada y documentada con Postman
 
 
 2. Compilar el proyecto:
